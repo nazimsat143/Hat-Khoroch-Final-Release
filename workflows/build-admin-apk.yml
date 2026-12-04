@@ -1,0 +1,84 @@
+name: Build Hat Khoroch Admin Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build-admin-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install dependencies and build Admin bundle
+        env:
+          VITE_APP_FLAVOR: admin
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://zeeinbrbljsuaysdotow.supabase.co' }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_3w6c-_NKj-mNn4bzQCqwEg_M53A3aGS' }}
+        run: |
+          npm install
+          npx vite build --outDir admin-android-source/dist-admin
+
+      - name: Prepare Admin Capacitor Android project
+        run: |
+          cd admin-android-source
+          npm install
+          npx cap add android
+          node ../scripts/setup-admin-android.mjs
+          npx cap sync android
+
+      - name: Build Signed Admin Release APK (when keystore secrets configured)
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 --decode > admin-android-source/android/app/release-keystore.jks
+          keytool -list -v -keystore admin-android-source/android/app/release-keystore.jks -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASS" | grep -i "SHA256:" || true
+          cd admin-android-source/android
+          chmod +x gradlew
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file=release-keystore.jks \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASS" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASS"
+
+      - name: Upload Signed Admin Release APK Artifact
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hat-Khoroch-Admin-App-Release-APK
+          path: admin-android-source/android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 90
+
+      - name: Build Admin Debug APK (fallback when keystore secrets are not set)
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 == '' || secrets.ANDROID_KEYSTORE_PASSWORD == '' || secrets.ANDROID_KEY_ALIAS == '' || secrets.ANDROID_KEY_PASSWORD == '' }}
+        run: |
+          cd admin-android-source/android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload Admin Android Debug APK Artifact
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 == '' || secrets.ANDROID_KEYSTORE_PASSWORD == '' || secrets.ANDROID_KEY_ALIAS == '' || secrets.ANDROID_KEY_PASSWORD == '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hat-Khoroch-Admin-App-APK
+          path: admin-android-source/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
