@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>হাত খরচ — Final Release & SQL ডাউনলোড সেন্টার</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      background: #02091f;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      box-sizing: border-box;
+    }
+    .card {
+      background: rgba(6, 24, 56, 0.96);
+      border: 1.5px solid rgba(0, 229, 255, 0.45);
+      border-radius: 24px;
+      padding: 24px 20px;
+      max-width: 680px;
+      width: 100%;
+      box-shadow: 0 12px 40px rgba(0, 140, 255, 0.28);
+      box-sizing: border-box;
+    }
+    h1 { font-size: 20px; margin: 0 0 8px 0; color: #00e5ff; text-align: center; }
+    .lead { font-size: 13px; color: #cbd5e1; margin: 0 0 18px 0; line-height: 1.55; text-align: center; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 600px) { .grid { grid-template-columns: 1fr 1fr; } }
+    .item {
+      background: rgba(4, 15, 38, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .item-title { font-size: 13px; font-weight: 800; color: #f8fafc; margin: 0; }
+    .item-desc { font-size: 11px; color: #94a3b8; margin: 0; line-height: 1.45; }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      box-sizing: border-box;
+      border: 0;
+      background: linear-gradient(135deg, #00e5ff, #0077ff);
+      color: #02091f;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn.green { background: linear-gradient(135deg, #34d399, #10b981); color: #022c22; }
+    .btn.amber { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1f1300; }
+    .btn:disabled { opacity: 0.65; cursor: wait; }
+    .status {
+      margin-top: 14px;
+      min-height: 20px;
+      font-size: 12px;
+      color: #67e8f9;
+      font-weight: 700;
+      text-align: center;
+    }
+    .note {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      font-size: 11px;
+      color: #fde68a;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>📦 হাত খরচ — Final Release & SQL ডাউনলোড সেন্টার</h1>
+    <p class="lead">এক ক্লিকে সব ভেরিফায়েড Release ZIP প্যাকেজ এবং Supabase SQL Setup ফাইল ডাউনলোড করুন।</p>
+
+    <div class="grid">
+      <div class="item">
+        <p class="item-title">১. Complete Source ZIP</p>
+        <p class="item-desc">সম্পূর্ণ এডিটেবল সোর্স কোড, SQL, ও ডকুমেন্টেশন</p>
+        <button type="button" class="btn green" onclick="startDownload('/Hat-Khoroch-Final-Complete-Source.zip', 'Hat-Khoroch-Final-Complete-Source.zip', this)">ডাউনলোড ZIP</button>
+      </div>
+
+      <div class="item">
+        <p class="item-title">২. GitHub Upload Package ZIP</p>
+        <p class="item-desc">GitHub-এ পুশ ও APK Actions চালানোর প্যাকেজ</p>
+        <button type="button" class="btn" onclick="startDownload('/Hat-Khoroch-Final-GitHub-Upload-Package.zip', 'Hat-Khoroch-Final-GitHub-Upload-Package.zip', this)">ডাউনলোড ZIP</button>
+      </div>
+
+      <div class="item">
+        <p class="item-title">৩. Changed Files Package ZIP</p>
+        <p class="item-desc">চূড়ান্ত অডিট ও নতুন ফিচারের পরিবর্তিত ফাইলসমূহ</p>
+        <button type="button" class="btn" onclick="startDownload('/Hat-Khoroch-Final-Changed-Files-Package.zip', 'Hat-Khoroch-Final-Changed-Files-Package.zip', this)">ডাউনলোড ZIP</button>
+      </div>
+
+      <div class="item">
+        <p class="item-title">৪. Netlify Build ZIP (Ready Deploy)</p>
+        <p class="item-desc">সরাসরি Netlify Drop-এ আপলোডের জন্য প্রস্তুত dist/</p>
+        <button type="button" class="btn green" onclick="startDownload('/Hat-Khoroch-Final-Netlify-Build.zip', 'Hat-Khoroch-Final-Netlify-Build.zip', this)">ডাউনলোড ZIP</button>
+      </div>
+
+      <div class="item">
+        <p class="item-title">৫. Database Backup ZIP</p>
+        <p class="item-desc">Schema, Migrations ও SQL Setup (কোনো ইউজার PII নেই)</p>
+        <button type="button" class="btn" onclick="startDownload('/Hat-Khoroch-Final-Database-Backup.zip', 'Hat-Khoroch-Final-Database-Backup.zip', this)">ডাউনলোড ZIP</button>
+      </div>
+
+      <div class="item">
+        <p class="item-title">৬. Project Documentation ZIP</p>
+        <p class="item-desc">Handover, Update Guide, Changelog ও README সমূহ</p>
+        <button type="button" class="btn" onclick="startDownload('/Hat-Khoroch-Final-Documentation.zip', 'Hat-Khoroch-Final-Documentation.zip', this)">ডাউনলোড ZIP</button>
+      </div>
+
+      <div class="item">
+        <p class="item-title">৭. Diagnostic & Refresh Guide ZIP</p>
+        <p class="item-desc">ডায়াগনস্টিক, এরর মনিটর ও গ্লোবাল রিফ্রেশ গাইড</p>
+        <button type="button" class="btn" onclick="startDownload('/Hat-Khoroch-Final-Diagnostic-System-Documentation.zip', 'Hat-Khoroch-Final-Diagnostic-System-Documentation.zip', this)">ডাউনলোড ZIP</button>
+      </div>
+
+      <div class="item">
+        <p class="item-title">৮. Supabase SQL Setup + README</p>
+        <p class="item-desc">Supabase SQL Editor-এ রান করার ফাইনাল SQL ও গাইড</p>
+        <button type="button" class="btn amber" onclick="startDownload('/HAT-KHOROCH-FINAL-SUPABASE-SQL-SETUP.sql', 'HAT-KHOROCH-FINAL-SUPABASE-SQL-SETUP.sql', this)">SQL ডাউনলোড</button>
+        <button type="button" class="btn" onclick="startDownload('/HAT-KHOROCH-FINAL-SUPABASE-SQL-SETUP-README.md', 'HAT-KHOROCH-FINAL-SUPABASE-SQL-SETUP-README.md', this)">SQL README ডাউনলোড</button>
+      </div>
+
+      <div class="item">
+        <p class="item-title">৯. Android Build-Ready Source ZIP</p>
+        <p class="item-desc">User (com.hatkhoroch.app) ও Admin (com.hatkhoroch.admin) APK বিল্ডের পূর্ণাঙ্গ সোর্স</p>
+        <button type="button" class="btn green" onclick="startDownload('/Hat-Khoroch-Android-Build-Ready-Source.zip', 'Hat-Khoroch-Android-Build-Ready-Source.zip', this)">ডাউনলোড ZIP</button>
+      </div>
+
+      <div class="item">
+        <p class="item-title">১০. Android Build Configuration ZIP</p>
+        <p class="item-desc">Capacitor config, Java overlay, build scripts ও GitHub Actions workflows</p>
+        <button type="button" class="btn" onclick="startDownload('/Hat-Khoroch-Android-Build-Configuration.zip', 'Hat-Khoroch-Android-Build-Configuration.zip', this)">ডাউনলোড ZIP</button>
+      </div>
+
+      <div class="item">
+        <p class="item-title">১১. Android Release Documentation ZIP</p>
+        <p class="item-desc">APK build, keystore signing, assetlinks ও update গাইড</p>
+        <button type="button" class="btn" onclick="startDownload('/Hat-Khoroch-Android-Release-Documentation.zip', 'Hat-Khoroch-Android-Release-Documentation.zip', this)">ডাউনলোড ZIP</button>
+      </div>
+    </div>
+
+    <div id="statusText" class="status"></div>
+
+    <div class="note">
+      <strong>Android APK নোট:</strong> এই ওয়েব/স্যান্ডবক্স সার্ভারে Android SDK না থাকায় সরাসরি .apk ফাইল তৈরি হয় না। <strong>GitHub Upload Package ZIP</strong> GitHub-এ পুশ করে <strong>GitHub Actions</strong> থেকে User APK ও Admin APK তৈরি করুন।
+    </div>
+  </div>
+
+  <script>
+    async function startDownload(url, filename, btn) {
+      const status = document.getElementById('statusText');
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '⏳ প্রস্তুত হচ্ছে...';
+      status.textContent = filename + ' ডাউনলোড শুরু হচ্ছে...';
+      try {
+        const res = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+        status.textContent = '✅ ' + filename + ' ডাউনলোড শুরু হয়েছে!';
+      } catch (err) {
+        status.textContent = 'সরাসরি ডাউনলোড লিংকে পাঠানো হচ্ছে...';
+        const fallback = document.createElement('a');
+        fallback.href = url;
+        fallback.download = filename;
+        document.body.appendChild(fallback);
+        fallback.click();
+        fallback.remove();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    }
+  </script>
+</body>
+</html>

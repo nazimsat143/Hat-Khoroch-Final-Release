@@ -1,0 +1,64 @@
+<!-- Add these permissions inside <manifest> in android/app/src/main/AndroidManifest.xml -->
+<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+<!-- Required on Android 11+ (API 30+) to detect & launch YouTube, Facebook, social share apps, and browsers directly -->
+<queries>
+  <package android:name="com.google.android.youtube" />
+  <package android:name="com.facebook.katana" />
+  <package android:name="com.facebook.lite" />
+  <package android:name="com.whatsapp" />
+  <package android:name="com.whatsapp.w4b" />
+  <package android:name="com.facebook.orca" />
+  <package android:name="com.imo.android.imoim" />
+  <package android:name="com.imo.android.imoimhd" />
+  <package android:name="com.imo.android.imoimbeta" />
+  <package android:name="org.telegram.messenger" />
+  <package android:name="org.thunderdog.challegram" />
+  <intent>
+    <action android:name="android.intent.action.VIEW" />
+    <category android:name="android.intent.category.BROWSABLE" />
+    <data android:scheme="https" />
+  </intent>
+  <intent>
+    <action android:name="android.intent.action.VIEW" />
+    <data android:scheme="vnd.youtube" />
+  </intent>
+  <intent>
+    <action android:name="android.intent.action.VIEW" />
+    <data android:scheme="fb" />
+  </intent>
+  <intent>
+    <action android:name="android.intent.action.VIEW" />
+    <data android:scheme="fb-messenger" />
+  </intent>
+  <intent>
+    <action android:name="android.intent.action.VIEW" />
+    <data android:scheme="whatsapp" />
+  </intent>
+  <intent>
+    <action android:name="android.intent.action.VIEW" />
+    <data android:scheme="tg" />
+  </intent>
+  <intent>
+    <action android:name="android.intent.action.VIEW" />
+    <data android:scheme="imo" />
+  </intent>
+  <intent>
+    <action android:name="android.intent.action.SEND" />
+    <data android:mimeType="text/plain" />
+  </intent>
+</queries>
+
+<!-- Add this service inside <application> in AndroidManifest.xml -->
+<service
+  android:name="com.hatkhoroch.app.WatchOverlayService"
+  android:enabled="true"
+  android:exported="false"
+  android:foregroundServiceType="specialUse">
+  <property
+    android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+    android:value="Floating watch timer overlay while viewing external videos" />
+</service>

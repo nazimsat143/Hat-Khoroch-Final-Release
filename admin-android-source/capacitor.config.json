@@ -1,0 +1,10 @@
+{
+  "appId": "com.hatkhoroch.admin",
+  "appName": "হাত খরচ অ্যাডমিন",
+  "webDir": "dist-admin",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#02091f"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "hat-khoroch-admin-android",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:admin": "cd .. && VITE_APP_FLAVOR=admin npx vite build --outDir admin-android-source/dist-admin",
+    "android:add": "npx cap add android",
+    "android:setup": "node ../scripts/setup-admin-android.mjs",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android",
+    "android:build:debug": "cd android && ./gradlew assembleDebug",
+    "android:build:release": "cd android && ./gradlew assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}
