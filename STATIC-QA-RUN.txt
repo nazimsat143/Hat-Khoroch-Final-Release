@@ -1,0 +1,103 @@
+PASS | package.json parses
+PASS | required file: index.html
+PASS | required file: vite.config.ts
+PASS | required file: tsconfig.json
+PASS | required file: tsconfig.app.json
+PASS | required file: netlify.toml
+PASS | required file: src/main.tsx
+PASS | required file: src/App.tsx
+PASS | required file: supabase/schema.sql
+PASS | required file: supabase/migrations/20261023_activation_support_withdrawal.sql
+PASS | required file: supabase/migrations/20261025_dynamic_business_controls.sql
+PASS | required file: supabase/migrations/20261023_task_workflow_security.sql
+PASS | required file: supabase/migrations/20261023_admin_user_controls.sql
+PASS | required file: supabase/migrations/20261023_security_hardening.sql
+PASS | required file: capacitor.config.ts
+PASS | required file: .env.example
+PASS | required file: references/master-blueprint.jpg
+PASS | required file: references/ui-reference.png
+PASS | required file: supabase/diagnostics/inspect_current_database.sql
+PASS | required file: DATABASE-MIGRATION-PLAN-BN.md
+PASS | read-only database diagnostics file present
+PASS | migration plan warns against blind production migration
+PASS | build script defined
+PASS | Capacitor Android scripts configured
+PASS | typecheck script defined
+PASS | static validation script defined
+PASS | Netlify build command
+PASS | Netlify publish directory
+PASS | SPA fallback configured
+PASS | example Supabase URL placeholder present
+PASS | example warns against client secrets
+PASS | RLS enabled on core tables
+PASS | ledger has idempotency key
+PASS | activation fee is dynamically configured
+PASS | activation review RPC admin-gated
+PASS | banned accounts cannot be activated by payment review
+PASS | withdrawal RPC reserves balance server-side
+PASS | admin withdrawal review RPC exists
+PASS | secure task submission RPC enforces cooldown
+PASS | task reward approval uses server-side ledger
+PASS | referral attribution trigger exists
+PASS | no demo/trial labels or mock identifiers in UI source
+PASS | Support page reads live settings
+PASS | admin support URL settings included
+PASS | admin PIN is not shipped to client env
+PASS | admin user ban control is server-side and audited
+PASS | admin ban control blocks self-ban and admin-target changes
+PASS | Supabase client uses anon key only
+PASS | example env documents both required client settings
+PASS | registration normalizes Bangladeshi phone to E.164
+PASS | production splash no longer grants preview access
+PASS | protected pages require authenticated Supabase user
+PASS | production dashboard contains no fake preview task rewards
+PASS | registration follows the chosen phone+password flow without an OTP UI
+PASS | registration validates password and confirmation before signup
+PASS | registration displays the required Supabase phone-confirmation setup notice
+PASS | signup always releases busy state on errors
+PASS | withdrawal UI calls server-side reservation RPC
+PASS | withdrawal RPC checks active and non-banned profile
+PASS | withdrawal paid transition records audit event
+PASS | activation request transaction IDs are unique case-insensitively
+PASS | admin controls migration is present in schema and separate migration
+PASS | no client-side direct wallet balance update calls
+PASS | task workflow migration enforces unique ledger idempotency for upgrades
+PASS | task workflow migration disables direct submission inserts
+PASS | task workflow migration gates review to admins
+PASS | Tasks UI uses server-side submit RPC
+PASS | Admin UI can review task submissions
+PASS | in-app Admin Panel has one-level referral monitoring tab
+PASS | referral commission is dynamically configured and one-level
+PASS | withdrawal panel clearly requires manual provider payment verification
+PASS | security hardening migration removes direct withdrawal insert policies
+PASS | security hardening restricts financial table mutations
+PASS | security hardening restricts privileged RPC execution
+PASS | base schema no longer permits direct withdrawal insertion
+PASS | withdrawal review rejects unsupported state transitions
+PASS | withdrawal review locks request and wallet rows
+PASS | activation TrxID uniqueness is enforced in upgrade migration
+PASS | admin ban RPC rejects null inputs and admin targets
+PASS | security-definer functions pin search_path in migrations
+PASS | task review reward changes are transactionally coupled to ledger insert
+PASS | security migration retains read-only access to own financial rows
+PASS | live workflow harness requires explicit dedicated-test-account confirmation
+PASS | live workflow harness rejects service-role key
+PASS | live workflow harness checks non-admin review denial
+PASS | live workflow harness verifies exact wallet delta and ledger row
+PASS | live workflow harness checks duplicate approval cannot credit twice
+PASS | package exposes live workflow test command
+PASS | activation referral bonus migration is present
+PASS | referral bonus is credited during activation approval
+PASS | activation referral bonus has unique commission and idempotency protections
+PASS | Admin App asset present: public/admin-app/index.html
+PASS | Admin App asset present: public/admin-app/app.js
+PASS | Admin App asset present: public/admin-app/config.js
+PASS | Admin App asset present: public/admin-app/manifest.webmanifest
+PASS | Admin App asset present: public/admin-app/sw.js
+PASS | Admin App asset present: public/admin-download/index.html
+PASS | Admin App asset present: ADMIN-APP-BLUEPRINT-IMPLEMENTATION-BN.md
+PASS | Admin App asset present: references/admin-app-mobile-blueprint.png
+PASS | Admin App client config does not reference service-role/secret keys
+PASS | Admin App checks server profile role before showing control panel
+
+Static checks: 101/101 passed; 0 failed.

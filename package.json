@@ -1,0 +1,42 @@
+{
+  "name": "earn-app",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port=3000 --host=0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --port=3000 --host=0.0.0.0",
+    "typecheck": "tsc --noEmit",
+    "validate:static": "node scripts/validate-static.mjs",
+    "lint": "tsc --noEmit",
+    "test:workflow:live": "node scripts/test-task-reward-live.mjs",
+    "test:update": "node scripts/test-update-system.mjs",
+    "test:referral": "node scripts/test-referral-system.mjs",
+    "test:android": "node scripts/test-android-apk-bridge.mjs",
+    "version:bump": "node scripts/bump-apk-version.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.57.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/qrcode": "^1.5.6",
+    "@vitejs/plugin-react": "^6.1.1",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "qrcode": "^1.5.4",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "react-router-dom": "^6.30.1",
+    "recharts": "^3.11.0",
+    "vite": "^8.3.0",
+    "vite-plugin-pwa": "^2.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.21",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^7.0.2"
+  }
+}

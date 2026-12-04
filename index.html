@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#071225" />
+    <meta name="application-name" content="হাত খরচ" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="হাত খরচ" />
+    <script>
+      ;(function () {
+        var extRe = /(?:chrome|moz|safari|safari-web|edge)-extension:\/\//i
+        var appFrameRe = /(?:https?:\/\/|capacitor:\/\/)/i
+        function isPureExtension(fn, st) {
+          if (fn && extRe.test(fn)) return true
+          return Boolean(st && extRe.test(st) && !appFrameRe.test(st))
+        }
+        window.addEventListener(
+          'error',
+          function (e) {
+            var fn = (e && e.filename) || ''
+            var st = (e && e.error && e.error.stack) || ''
+            if (isPureExtension(fn, st)) {
+              e.preventDefault()
+              if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation()
+            }
+          },
+          true
+        )
+        window.addEventListener(
+          'unhandledrejection',
+          function (e) {
+            var r = e && e.reason
+            var st = (r && r.stack) || ''
+            if (isPureExtension('', st)) {
+              e.preventDefault()
+              if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation()
+            }
+          },
+          true
+        )
+      })()
+    </script>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <meta name="description" content="হাত খরচ — কাজ করুন, শিখুন, আয় করুন। Task completion, referral rewards, and secure wallet management." />
+    <meta property="og:title" content="হাত খরচ - Earn App" />
+    <meta property="og:description" content="হাত খরচ — কাজ করুন, শিখুন, আয় করুন। Task completion, referral rewards, and secure wallet management." />
+    <meta property="og:image" content="/icons/hat-khoroch-approved-logo.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="/icons/hat-khoroch-approved-logo.png" />
+    <title>হাত খরচ - Earn App</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

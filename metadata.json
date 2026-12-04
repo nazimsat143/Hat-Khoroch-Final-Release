@@ -1,0 +1,6 @@
+{
+  "name": "হাত খরচ - Earn App",
+  "description": "হাত খরচ — কাজ করুন, শিখুন, আয় করুন। Task completion, referral rewards, and secure wallet management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
