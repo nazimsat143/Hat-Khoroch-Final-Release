@@ -1,0 +1,129 @@
+name: Build Hat Khoroch Admin Android Release APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build-admin-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify production signing secrets (fail fast, never fall back to Debug)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=""
+          [ -z "$KEYSTORE_B64" ] && missing="$missing ANDROID_KEYSTORE_BASE64"
+          [ -z "$KEYSTORE_PASS" ] && missing="$missing ANDROID_KEYSTORE_PASSWORD"
+          [ -z "$KEY_ALIAS" ] && missing="$missing ANDROID_KEY_ALIAS"
+          [ -z "$KEY_PASS" ] && missing="$missing ANDROID_KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing required production signing secrets:$missing. Configure them under Repository Settings -> Secrets and variables -> Actions. Refusing to fall back to Debug APK."
+            exit 1
+          fi
+          echo "All required production signing secrets are present."
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies and build Admin bundle
+        env:
+          VITE_APP_FLAVOR: admin
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://zeeinbrbljsuaysdotow.supabase.co' }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_3w6c-_NKj-mNn4bzQCqwEg_M53A3aGS' }}
+        run: |
+          npm install
+          npx vite build --outDir admin-android-source/dist-admin
+
+      - name: Prepare Admin Capacitor Android project & verify Gradle wrapper (com.hatkhoroch.admin)
+        run: |
+          cd admin-android-source
+          npm install
+          npx cap add android
+          test -f android/gradlew
+          test -f android/gradle/wrapper/gradle-wrapper.properties
+          chmod +x android/gradlew
+          (cd android && ./gradlew --version)
+          node ../scripts/setup-admin-android.mjs
+          npx cap sync android
+
+      - name: Build Signed Admin Release APK
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          KEYSTORE_FILE="${{ github.workspace }}/admin-android-source/android/app/release-keystore.jks"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$KEYSTORE_FILE"
+          keytool -list -v -keystore "$KEYSTORE_FILE" -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASS" | grep -i "SHA256:" || true
+          cd admin-android-source/android
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file="$KEYSTORE_FILE" \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASS" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASS"
+
+      - name: Verify Admin Release APK signature, reject Debug certs, verify Package ID & checksum
+        run: |
+          APK_PATH="admin-android-source/android/app/build/outputs/apk/release/app-release.apk"
+          if [ ! -s "$APK_PATH" ]; then
+            echo "::error::Expected Admin Release APK not found at $APK_PATH"
+            exit 1
+          fi
+          APKSIGNER_BIN=$(find "$ANDROID_HOME/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -z "$APKSIGNER_BIN" ]; then
+            echo "::error::apksigner not found in ANDROID_HOME/build-tools"
+            exit 1
+          fi
+          CERT_OUT=$("$APKSIGNER_BIN" verify --print-certs "$APK_PATH")
+          echo "$CERT_OUT"
+          if echo "$CERT_OUT" | grep -qi "CN=Android Debug"; then
+            echo "::error::Admin APK is signed with Android Debug certificate! Aborting Release."
+            exit 1
+          fi
+          AAPT2_BIN=$(find "$ANDROID_HOME/build-tools" -name aapt2 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -z "$AAPT2_BIN" ]; then
+            echo "::error::aapt2 not found in ANDROID_HOME/build-tools"
+            exit 1
+          fi
+          BADGING=$("$AAPT2_BIN" dump badging "$APK_PATH" | head -n 5)
+          echo "$BADGING"
+          if ! echo "$BADGING" | grep -q "name='com.hatkhoroch.admin'"; then
+            echo "::error::Admin APK package ID mismatch! Expected com.hatkhoroch.admin"
+            exit 1
+          fi
+          sha256sum "$APK_PATH" | tee "${APK_PATH}.sha256"
+
+      - name: Clean up temporary keystore from workspace
+        if: always()
+        run: rm -f "${{ github.workspace }}/admin-android-source/android/app/release-keystore.jks"
+
+      - name: Upload Signed Admin Release APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hat-Khoroch-Admin-App-Release-APK
+          path: |
+            admin-android-source/android/app/build/outputs/apk/release/app-release.apk
+            admin-android-source/android/app/build/outputs/apk/release/app-release.apk.sha256
+          retention-days: 90

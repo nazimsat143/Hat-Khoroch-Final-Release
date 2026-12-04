@@ -1,0 +1,127 @@
+name: Build Hat Khoroch User Android Release APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify production signing secrets (fail fast, never fall back to Debug)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=""
+          [ -z "$KEYSTORE_B64" ] && missing="$missing ANDROID_KEYSTORE_BASE64"
+          [ -z "$KEYSTORE_PASS" ] && missing="$missing ANDROID_KEYSTORE_PASSWORD"
+          [ -z "$KEY_ALIAS" ] && missing="$missing ANDROID_KEY_ALIAS"
+          [ -z "$KEY_PASS" ] && missing="$missing ANDROID_KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing required production signing secrets:$missing. Configure them under Repository Settings -> Secrets and variables -> Actions. Refusing to fall back to Debug APK."
+            exit 1
+          fi
+          echo "All required production signing secrets are present."
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies and build User web bundle
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://zeeinbrbljsuaysdotow.supabase.co' }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_3w6c-_NKj-mNn4bzQCqwEg_M53A3aGS' }}
+        run: |
+          npm install
+          npm run build
+
+      - name: Generate Capacitor Android project, verify Gradle wrapper & apply overlay (com.hatkhoroch.app)
+        run: |
+          npm install @capacitor/core@^7.0.0 @capacitor/cli@^7.0.0 @capacitor/android@^7.0.0 @capacitor/app@^7.0.0 @capacitor/share@^7.0.0
+          npx cap add android
+          test -f android/gradlew
+          test -f android/gradle/wrapper/gradle-wrapper.properties
+          chmod +x android/gradlew
+          (cd android && ./gradlew --version)
+          node scripts/setup-android-overlay.mjs
+          npx cap sync android
+
+      - name: Build Signed User Release APK
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          KEYSTORE_FILE="${{ github.workspace }}/android/app/release-keystore.jks"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$KEYSTORE_FILE"
+          keytool -list -v -keystore "$KEYSTORE_FILE" -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASS" | grep -i "SHA256:" || true
+          cd android
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file="$KEYSTORE_FILE" \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASS" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASS"
+
+      - name: Verify User Release APK signature, reject Debug certs, verify Package ID & checksum
+        run: |
+          APK_PATH="android/app/build/outputs/apk/release/app-release.apk"
+          if [ ! -s "$APK_PATH" ]; then
+            echo "::error::Expected Release APK not found at $APK_PATH"
+            exit 1
+          fi
+          APKSIGNER_BIN=$(find "$ANDROID_HOME/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -z "$APKSIGNER_BIN" ]; then
+            echo "::error::apksigner not found in ANDROID_HOME/build-tools"
+            exit 1
+          fi
+          CERT_OUT=$("$APKSIGNER_BIN" verify --print-certs "$APK_PATH")
+          echo "$CERT_OUT"
+          if echo "$CERT_OUT" | grep -qi "CN=Android Debug"; then
+            echo "::error::APK is signed with Android Debug certificate! Aborting Release."
+            exit 1
+          fi
+          AAPT2_BIN=$(find "$ANDROID_HOME/build-tools" -name aapt2 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -z "$AAPT2_BIN" ]; then
+            echo "::error::aapt2 not found in ANDROID_HOME/build-tools"
+            exit 1
+          fi
+          BADGING=$("$AAPT2_BIN" dump badging "$APK_PATH" | head -n 5)
+          echo "$BADGING"
+          if ! echo "$BADGING" | grep -q "name='com.hatkhoroch.app'"; then
+            echo "::error::APK package ID mismatch! Expected com.hatkhoroch.app"
+            exit 1
+          fi
+          sha256sum "$APK_PATH" | tee "${APK_PATH}.sha256"
+
+      - name: Clean up temporary keystore from workspace
+        if: always()
+        run: rm -f "${{ github.workspace }}/android/app/release-keystore.jks"
+
+      - name: Upload Signed User Release APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hat-Khoroch-User-App-Release-APK
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/apk/release/app-release.apk.sha256
+          retention-days: 90
